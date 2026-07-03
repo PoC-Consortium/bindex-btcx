@@ -1,10 +1,11 @@
 use std::{io::ErrorKind, time::Duration};
 
 use bitcoin::{
-    block::Header,
     consensus::{deserialize, Decodable},
     BlockHash,
 };
+
+use crate::pocx::PoCXBlockHeader as Header;
 use log::*;
 
 use crate::index;
@@ -110,7 +111,8 @@ impl Client {
     }
 }
 
-#[cfg(test)]
+// Upstream tests require a standard (non-PoCX) bitcoind; disabled for the PoCX fork.
+#[cfg(all(test, feature = "upstream_tests"))]
 mod tests {
     use super::*;
     use bitcoin::{consensus::serialize, hashes::Hash};

@@ -140,7 +140,7 @@ impl BlockBytes {
     }
 
     pub fn header(&self) -> &[u8] {
-        &self.0[..bitcoin::block::Header::SIZE]
+        &self.0[..crate::pocx::PoCXBlockHeader::SIZE]
     }
 
     pub fn len(&self) -> usize {
@@ -148,7 +148,7 @@ impl BlockBytes {
     }
 
     pub fn txs_count(&self) -> u32 {
-        parse_txs_count(&self.0[bitcoin::block::Header::SIZE..])
+        parse_txs_count(&self.0[crate::pocx::PoCXBlockHeader::SIZE..])
     }
 }
 
@@ -174,6 +174,43 @@ fn parse_txs_count(slice: &[u8]) -> u32 {
         .expect("cannot parse txs count")
         .try_into()
         .expect("txs count too large")
+}
+
+/// PoCX analog of `bitcoin_slices::bsl::Block::visit`.
+///
+/// `bsl::Block::visit` assumes an 80-byte Bitcoin header; PoCX headers are 286 bytes.
+/// This skips the fixed-size PoCX header, then drives the visitor over the transactions
+/// exactly like `Block::visit` (same `visit_block_begin` + per-tx `Transaction::visit`),
+/// so all nested visitor callbacks (`visit_transaction`, `visit_tx_out`, ...) still fire.
+/// Zero-size marker for a visited PoCX block (`ParseResult` requires `T: AsRef<[u8]>`).
+pub(crate) struct PocxBlock;
+
+impl AsRef<[u8]> for PocxBlock {
+    fn as_ref(&self) -> &[u8] {
+        &[]
+    }
+}
+
+pub(crate) fn visit_pocx_block<'a, V: bitcoin_slices::Visitor>(
+    block: &'a [u8],
+    visitor: &mut V,
+) -> bitcoin_slices::SResult<'a, PocxBlock> {
+    use bitcoin_slices::Visit as _;
+
+    const HEADER_SIZE: usize = crate::pocx::PoCXBlockHeader::SIZE;
+
+    let mut consumed = 0;
+    let total_txs = bsl::scan_len(&block[HEADER_SIZE..], &mut consumed)? as usize;
+    consumed += HEADER_SIZE;
+
+    visitor.visit_block_begin(total_txs);
+    for _ in 0..total_txs {
+        let tx = bsl::Transaction::visit(&block[consumed..], visitor)?;
+        consumed += tx.consumed();
+    }
+
+    let (_parsed, remaining) = block.split_at(consumed);
+    Ok(bitcoin_slices::ParseResult::new(remaining, PocxBlock))
 }
 
 struct IndexedBlock<R> {

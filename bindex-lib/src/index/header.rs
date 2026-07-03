@@ -10,11 +10,11 @@ use crate::index::{self, TxNum};
 pub struct IndexedHeader {
     next_txnum: TxNum,
     hash: bitcoin::BlockHash,
-    header: bitcoin::block::Header,
+    header: crate::pocx::PoCXBlockHeader,
 }
 
 const BLOCK_HASH_LEN: usize = bitcoin::BlockHash::LEN;
-const BLOCK_HEADER_LEN: usize = bitcoin::block::Header::SIZE;
+const BLOCK_HEADER_LEN: usize = crate::pocx::PoCXBlockHeader::SIZE;
 
 type SerializedHeaderRow = ([u8; TxNum::LEN], [u8; BLOCK_HASH_LEN + BLOCK_HEADER_LEN]);
 
@@ -57,7 +57,7 @@ impl IndexedHeader {
         self.hash
     }
 
-    pub fn header(&self) -> &bitcoin::block::Header {
+    pub fn header(&self) -> &crate::pocx::PoCXBlockHeader {
         &self.header
     }
 }

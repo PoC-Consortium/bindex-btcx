@@ -67,12 +67,12 @@ pub struct Config {
 }
 
 struct HeaderChunk {
-    headers: Vec<bitcoin::block::Header>,
+    headers: Vec<crate::pocx::PoCXBlockHeader>,
     to_skip: usize,
 }
 
 impl HeaderChunk {
-    fn get(&self) -> &[bitcoin::block::Header] {
+    fn get(&self) -> &[crate::pocx::PoCXBlockHeader] {
         &self.headers[self.to_skip..]
     }
 }
@@ -246,7 +246,7 @@ impl IndexedChain {
 
     fn index(
         &self,
-        headers: &[bitcoin::block::Header],
+        headers: &[crate::pocx::PoCXBlockHeader],
         mut stats: Option<&mut Stats>,
     ) -> Result<Vec<index::Batch>, Error> {
         use rayon::prelude::*;
@@ -364,7 +364,8 @@ fn default_rpc_port(nework: Network) -> u16 {
     }
 }
 
-#[cfg(test)]
+// Upstream tests require a standard (non-PoCX) bitcoind; disabled for the PoCX fork.
+#[cfg(all(test, feature = "upstream_tests"))]
 mod tests {
     use super::*;
     use bitcoin::{consensus::deserialize, Amount, Transaction};

@@ -9,10 +9,12 @@ mod client;
 mod db;
 mod headers;
 mod index;
+mod pocx;
 
 pub use chain::IndexedChain;
 pub use headers::Headers;
 pub use index::ScriptHash;
+pub use pocx::{PoCXBlockHeader, PoCXProof};
 
 #[derive(PartialEq, Eq, PartialOrd, Clone, Copy, Debug)]
 pub struct Location<'a> {

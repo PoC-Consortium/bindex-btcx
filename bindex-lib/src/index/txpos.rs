@@ -2,7 +2,7 @@ use std::ops::ControlFlow;
 
 use super::{BlockBytes, Error, IndexedBlock, TxNum};
 use bitcoin::consensus::{Decodable, Encodable};
-use bitcoin_slices::{bsl, Visit as _};
+use bitcoin_slices::bsl;
 
 /// Transaction position within a block.
 /// It is used for fetching the transaction bytes via `/blockpart` REST API.
@@ -170,7 +170,7 @@ impl<'a> TxPosVisitor<'a> {
         Self {
             positions,
             tx_num,
-            tx_offset: bitcoin::block::Header::SIZE as u32,
+            tx_offset: crate::pocx::PoCXBlockHeader::SIZE as u32,
         }
     }
 }
@@ -197,7 +197,7 @@ impl bitcoin_slices::Visitor for TxPosVisitor<'_> {
 pub fn index(block: &BlockBytes, txnum: TxNum) -> Result<IndexedBlock<TxBlockPosRow>, Error> {
     let mut positions = vec![];
     let mut visitor = TxPosVisitor::new(&mut positions, txnum);
-    let res = bsl::Block::visit(&block.0, &mut visitor).map_err(Error::Parse)?;
+    let res = super::visit_pocx_block(&block.0, &mut visitor).map_err(Error::Parse)?;
     if !res.remaining().is_empty() {
         return Err(Error::Leftover(res.remaining().len()));
     }

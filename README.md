@@ -1,3 +1,15 @@
+# bindex-pocx — PoCX fork of bindex
+
+Fork of [romanz/bindex-rs](https://github.com/romanz/bindex-rs) (branch `pocx`, pinned to v0.1.1)
+that indexes the **PoCX** chain: 286-byte block headers, block hash computed with the 65-byte
+signature zeroed. See [PORT-PLAN.md](PORT-PLAN.md) for the change list. Used by
+[PoC-Consortium/electrs-pocx](https://github.com/PoC-Consortium/electrs-pocx).
+Requires PoCX Bitcoin Core **v31+** with `-rest` enabled.
+
+Upstream README below.
+
+---
+
 # Bitcoin indexing library in Rust
 
 [![CI](https://github.com/romanz/bindex-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/romanz/bindex-rs/actions)

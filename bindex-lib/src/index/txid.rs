@@ -1,6 +1,6 @@
 use std::ops::ControlFlow;
 
-use bitcoin_slices::{bsl, Visit as _};
+use bitcoin_slices::bsl;
 
 use crate::index::{BlockBytes, Error, HashPrefixRow, IndexedBlock, TxNum};
 
@@ -24,7 +24,7 @@ pub fn index(block: &BlockBytes, txnum: TxNum) -> Result<IndexedBlock<HashPrefix
     let mut visitor = IndexVisitor {
         result: &mut result,
     };
-    let res = bsl::Block::visit(&block.0, &mut visitor).map_err(Error::Parse)?;
+    let res = super::visit_pocx_block(&block.0, &mut visitor).map_err(Error::Parse)?;
     if !res.remaining().is_empty() {
         return Err(Error::Leftover(res.remaining().len()));
     }

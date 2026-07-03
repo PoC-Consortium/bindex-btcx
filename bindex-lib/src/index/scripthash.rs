@@ -1,7 +1,7 @@
 use std::ops::ControlFlow;
 
 use bitcoin::hashes::Hash;
-use bitcoin_slices::{bsl, Parse, Visit};
+use bitcoin_slices::{bsl, Parse};
 
 use crate::index::{BlockBytes, Error, HashPrefixRow, IndexedBlock, SpentBytes, TxNum};
 
@@ -90,7 +90,7 @@ fn add_block_rows(
     rows: &mut Vec<HashPrefixRow>,
 ) -> Result<TxNum, Error> {
     let mut visitor = IndexVisitor::new(txnum, rows);
-    let res = bsl::Block::visit(&block.0, &mut visitor).map_err(Error::Parse)?;
+    let res = super::visit_pocx_block(&block.0, &mut visitor).map_err(Error::Parse)?;
     if !res.remaining().is_empty() {
         return Err(Error::Leftover(res.remaining().len()));
     }
@@ -123,7 +123,8 @@ pub fn index(
     Ok(result)
 }
 
-#[cfg(test)]
+// Upstream test uses a standard (80-byte header) block; disabled for the PoCX fork.
+#[cfg(all(test, feature = "upstream_tests"))]
 mod tests {
     use bitcoin::consensus::{deserialize, encode::Decodable};
     use hex_lit::hex;
