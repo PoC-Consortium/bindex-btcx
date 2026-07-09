@@ -104,7 +104,7 @@ impl PoCXBlockHeader {
     /// Compute the PoCX block hash: double-SHA256 over the serialized header with the
     /// 65-byte signature zeroed (the signature is not committed to by the hash).
     pub fn block_hash(&self) -> BlockHash {
-        let mut temp = self.clone();
+        let mut temp = *self;
         temp.signature.fill(0);
 
         let mut buffer = Vec::with_capacity(Self::SIZE);
