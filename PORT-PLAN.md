@@ -1,4 +1,4 @@
-# bindex-pocx — PoCX port plan
+# bindex-btcx — PoCX port plan (repo formerly bindex-pocx)
 
 ## Status (Phase 1 code: COMPLETE — pending live validation)
 - [x] `pocx` module (`bindex-lib/src/pocx.rs`): `PoCXBlockHeader` + `PoCXProof`, consensus
