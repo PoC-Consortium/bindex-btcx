@@ -1,7 +1,7 @@
 # bindex-btcx — BTCX fork of bindex
 
 Fork of [romanz/bindex-rs](https://github.com/romanz/bindex-rs) (branch `btcx`, pinned to v0.1.1)
-that indexes the **BTCX** (Bitcoin-PoCX) chain: 286-byte PoCX block headers, block hash computed
+that indexes the **BTCX** (Bitcoin-PoCX) chain: 286-byte Bitcoin PoCX block headers, block hash computed
 with the 65-byte signature zeroed. See [PORT-PLAN.md](PORT-PLAN.md) for the change list. Used by
 [PoC-Consortium/electrs-btcx](https://github.com/PoC-Consortium/electrs-btcx).
 Requires Bitcoin-PoCX Core **v31+** with `-rest` enabled.
