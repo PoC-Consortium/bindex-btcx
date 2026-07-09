@@ -2,18 +2,13 @@ name: CI
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "btcx" ]
   pull_request:
-    branches: [ "master" ]
-  schedule:
-     - cron: '0 0 * * *'
   workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
   DEBIAN_FRONTEND: noninteractive
-  BITCOIND_URL: https://bitcoincore.org/bin/bitcoin-core-31.0
-  BITCOIND_VER: bitcoin-31.0
 
 jobs:
   ubuntu_noble:
@@ -55,13 +50,11 @@ jobs:
         bindex-cli --version  # make sure it can run
         bindex-cli --help
 
+    # Upstream integration tests need a stock bitcoind and are gated behind
+    # the `upstream_tests` feature in the port; the default test set (incl.
+    # the Bitcoin PoCX header/hash tests) runs self-contained.
     - name: Test
-      run: |
-        wget --no-verbose ${BITCOIND_URL}/${BITCOIND_VER}-x86_64-linux-gnu.tar.gz
-        tar xvf ${BITCOIND_VER}-x86_64-linux-gnu.tar.gz ${BITCOIND_VER}/bin/bitcoind
-        export BITCOIND_EXE=${PWD}/${BITCOIND_VER}/bin/bitcoind
-        ${BITCOIND_EXE} --version
-        cargo test --release --all --locked
+      run: cargo test --release --all --locked
 
     - name: Format
       run: cargo fmt --all -- --check
